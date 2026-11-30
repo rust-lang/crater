@@ -191,6 +191,23 @@ rediserde = { skip-tests = true } # flaky test
 hessra-cap = { skip-tests = true } # flaky test (timing)
 beyond-handoff = { skip-tests = true } # flaky test
 xcqa = { skip-tests = true } # flaky test
+aurum_actors = { skip-tests = true } # timing-sensitive
+bsv-chaintracks-cloudflare = { skip-tests = true } # timing-sensitive
+musli-zerocopy = { skip-tests = true } # race condition with concurrent tests calling set_current_dir
+presentar-terminal = { skip-tests = true } # timing-sensitive
+scoutly = { skip-tests = true } # timing-sensitive
+byteutils = { skip-tests = true } # relies on HashMap iteration order
+declarative_lock = { skip-tests = true } # timing-sensitive
+depyler-knowledge = { skip-tests = true } # race condition (tests access common directory)
+joule-profiler-source-cgroup = { skip-tests = true } # timing-sensitive
+kube-conf = { skip-tests = true } # race condition (tests modify env vars)
+oxiproj-crs = { skip-tests = true } # race condition (multiple tests share global mutable state)
+r-linux = { skip-tests = true } # bug in test (missing NUL terminator)
+bilingual = { skip-tests = true } # race condition (multiple tests share global mutable state (logger))
+btctipserver = { skip-tests = true } # tests interfere with each other (modify env vars)
+jlf = { skip-tests = true } # race condition (write to stdin of child process that already exited)
+scientific-workflow = { skip-tests = true } # timing-sensitive
+ttypr = { skip-tests = true } # buggy test depends on RNG
 
 [github-repos]
 # "org_name/repo_name" = { option = true }
@@ -311,5 +328,27 @@ xcqa = { skip-tests = true } # flaky test
 "rauljordan/pouch" = { skip-tests = true } # relies on TypeId ordering, see https://github.com/rauljordan/purse/issues/2
 "mitjans/new_ecs" = { skip-tests = true } # relies on TypeId ordering
 "kinnison/aoc" = { skip = true } # depends on a Git repo with a dead URL
+"APPLEPIE6969/auto-porter" = { skip-tests = true } # incorrect use of read()
+"Qiming01/Mingnix" = { skip-tests = true } # relies on HashMap iteration order
+"bookenjoyer67/agentic-console" = { skip-tests = true } # timing-sensitive
+"ericcurtin/vmmbox" = { skip-tests = true } # timing-sensitive
+"fairphone-mirror/platform_external_rust_crates_crossbeam-channel" = { skip-tests = true } # race condition with concurrent tests and global allocator
+"phd1000x-ux/nbv" = { skip-tests = true } # timing-sensitive
+"Playcon/fnv-rust" = { skip-tests = true } # concurrent tests use the same directory
+"ehuff700/pstruct" = { skip-tests = true } # read through unaligned pointer
+"jeffrydegrande/voicevo" = { skip-tests = true } # multiple tests concurrently access database
+"nonary-streams/amaterasu-network" = { skip-tests = true } # use-after-free
+"pietrolama/orbit" = { skip-tests = true } # code fails on inode reuse
+"CryptoGnome/khan" = { skip-tests = true } # relies on read_dir ordering
+"aidyfeng/MY-SQLDB-RS" = { skip-tests = true } # multitple tests use the same directory
+"bhubbard/comfyui-minimaxh3-prefixstream-rs" = { skip-tests = true } # race condition
+"jravz/parallel_tasker" = { skip-tests = true } # race condition
+"pacaya/SilverBond" = { skip-tests = true } # timing-sensitive
+"qwlp/doter" = { skip-tests = true } # race condition (tests modify env vars)
+"samgrowls/glassworm" = { skip-tests = true } # race condition (tests modify env vars)
+"theburrowhub/decodeck" = { skip-tests = true } # timing-sensitive
+"yonasBSD/env.rs" = { skip-tests = true } # race condition (tests modify env vars)
+"birhaa/birgitte_rust_tasks" = { skip-tests = true } # test depends on RNG
+"sgaliamov/ergo-balance" = { skip-tests = true } # test depends on RNG
 
 [local-crates]

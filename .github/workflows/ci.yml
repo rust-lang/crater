@@ -22,8 +22,8 @@ jobs:
     name: Testing
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        channel: [nightly]
+        os: [ ubuntu-latest, windows-latest ]
+        channel: [ nightly ]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
@@ -48,7 +48,7 @@ jobs:
     name: Minicrater
     strategy:
       matrix:
-        os: [ubuntu-latest]
+        os: [ ubuntu-latest ]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
@@ -65,56 +65,61 @@ jobs:
           MINICRATER_FAST_WORKSPACE_INIT: 1
           MINICRATER_SHOW_OUTPUT: 1
 
-  docker-build:
-    name: Build the Docker image
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: Build the Docker image
-        run: docker build -t crater .
-
-      - name: Prepare the Docker image to be uploaded
-        run: |
-          mkdir -p /tmp/docker-images
-          docker save crater | gzip > /tmp/docker-images/crater.tar.gz
-
-      - name: Upload the image to GitHub Actions artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: docker-images
-          path: /tmp/docker-images
-
   docker-upload:
-    name: Upload the Docker images to ECR
+    name: Build the Docker image and upload it to ECR
     runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      id-token: write # Required for OIDC authentication to AWS
     needs:
       - lint
       - test
       - minicrater
-      - docker-build
-
     steps:
-      - name: Download the image from GitHub Actions artifacts
-        uses: actions/download-artifact@v4
+      - name: Checkout the source code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          name: docker-images
-          path: docker-images
+          fetch-depth: 1
+          persist-credentials: false
 
-      - name: Load the downloaded image
-        run: cat docker-images/crater.tar.gz | gunzip | docker load
-
-      - name: Upload the Docker image to ECR
-        uses: rust-lang/simpleinfra/github-actions/upload-docker-image@master
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@cbe3b392738ccf3f987d68400dafcf4b0624a56c # v6.2.4
         with:
-          image: crater
-          repository: crater
-          region: us-west-1
-          aws_access_key_id: "${{ secrets.aws_access_key_id }}"
-          aws_secret_access_key: "${{ secrets.aws_secret_access_key }}"
+          role-to-assume: TODO
+          aws-region: us-west-1
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@03f1aad4c6c7ffd436567f42f9384779290529bd # v2.1.7
+
+      - uses: docker/setup-buildx-action@885d1462b80bc1c1c7f0b00334ad271f09369c55 # v2.10.0
+
+      - name: Build and tag the Docker image
+        uses: docker/build-push-action@0a97817b6ade9f46837855d676c4cca3a2471fc9 # v4.2.1
+        env:
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          REPOSITORY: crater
+          IMAGE_TAG: latest
+        with:
+          context: .
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ env.REPOSITORY }}:${{ env.IMAGE_TAG }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Kick ECS to deploy new version
+        shell: bash
+        run: |
+          aws ecs update-service --service crater --cluster rust-ecs-prod --force-new-deployment
+          # Poll every 15 seconds until a successful state has been reached. Fail after 40 failed checks.
+          aws ecs wait services-stable --services crater --cluster rust-ecs-prod
 
   conclusion:
-    needs: [docker-upload]
+    needs:
+      - lint
+      - test
+      - minicrater
+      - docker-upload
     # We need to ensure this job does *not* get skipped if its dependencies fail,
     # because a skipped job is considered a success by GitHub. So we have to
     # overwrite `if:`. We use `!cancelled()` to ensure the job does still not get run

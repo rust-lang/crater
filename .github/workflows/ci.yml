@@ -113,13 +113,6 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Kick ECS to deploy new version
-        shell: bash
-        run: |
-          aws ecs update-service --service crater --cluster rust-ecs-prod --force-new-deployment
-          # Poll every 15 seconds until a successful state has been reached. Fail after 40 failed checks.
-          aws ecs wait services-stable --services crater --cluster rust-ecs-prod
-
   conclusion:
     needs:
       - lint

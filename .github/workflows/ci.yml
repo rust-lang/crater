@@ -2,6 +2,8 @@ name: CI
 on:
   merge_group:
 
+permissions: {}
+
 jobs:
   lint:
     name: Linting

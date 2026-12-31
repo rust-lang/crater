@@ -1,6 +1,8 @@
 name: PR build
 on: [pull_request]
 
+permissions: {}
+
 jobs:
   lint:
     name: Linting
